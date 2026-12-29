@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Korexyz3D, aplikasi 3D untuk Android</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&family=Grenze+Gotisch:wght@800&family=Unbounded:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070203;--blood:#8f0014;--hot:#ff1f3d;--ink:#f6e9ea;--x:#ff3653;--y:#8bdc00;--z:#2f8cff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(90% 55% at 50% 0,#3a0009,transparent 70%),var(--bg);color:var(--ink);font:16px/1.6 "Chakra Petch",system-ui,sans-serif;overflow-x:hidden;min-height:100vh}
+h1,h2,h3,#intro{font-family:Unbounded,sans-serif;line-height:1.15}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* Intro */
+#intro{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;font-size:min(15vw,104px);font-weight:900;perspective:800px;overflow:hidden;transition:opacity .7s}
+#intro.out{opacity:0;pointer-events:none}
+.row{display:flex;transform-style:preserve-3d}
+.row span{position:relative;display:inline-block;opacity:0}
+.k span,.d span{text-shadow:1px 1px 0 #c4001f,2px 2px 0 #a8001a,3px 3px 0 #8f0014,4px 4px 0 #74000f,5px 5px 0 #5a000b,6px 6px 0 #400008,7px 7px 0 #2a0005,0 0 28px #ff1f3d66}
+.go .k span{animation:build 1s cubic-bezier(.2,1.3,.35,1) calc(var(--i)*.14s) forwards}
+@keyframes build{from{opacity:0;transform:translate3d(var(--tx),var(--ty),500px) rotateX(200deg) rotateY(140deg)}to{opacity:1;transform:none}}
+.xyz{gap:.45em;font-size:.82em}
+.xyz span{color:var(--c);text-shadow:2px 2px 0 #0009,4px 4px 0 #0008}
+.go .xyz span{animation:pop .55s cubic-bezier(.2,1.6,.4,1) calc(1.35s + var(--i)*.16s) forwards}
+@keyframes pop{from{opacity:0;transform:scale(0) rotateY(-180deg)}to{opacity:1;transform:none}}
+.ar{position:absolute;left:50%;top:50%;width:.75em;height:.07em;margin-top:-.035em;background:var(--c);transform-origin:0 50%;z-index:-1;opacity:0}
+.ar::after{content:"";position:absolute;right:-.2em;top:50%;translate:0 -50%;border-left:.24em solid var(--c);border-block:.12em solid transparent}
+.go .ar{animation:arrow 1.4s calc(1.6s + var(--i)*.16s) forwards}
+@keyframes arrow{0%{opacity:0;transform:rotate(var(--a)) translateX(.3em) scaleX(0)}25%,60%{opacity:1;transform:rotate(var(--a)) translateX(.45em)}100%{opacity:0;transform:rotate(var(--a)) translateX(5em) scaleX(1.6)}}
+.go .d span{animation:drop .65s cubic-bezier(.55,0,.9,.6) 3.1s forwards,shake .5s linear 3.75s}
+@keyframes drop{from{opacity:1;transform:translateY(-100vh) rotateX(70deg)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{translate:0}15%{translate:-6px 3px}30%{translate:5px -3px}45%{translate:-4px 1px}60%{translate:3px 0}80%{translate:-1px}}
+#skip{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));font:600 14px "Chakra Petch",sans-serif}
+
+/* Liquid glass tanpa blur */
+.glass{position:relative;border:1px solid #ffffff1f;border-radius:24px;background:linear-gradient(145deg,#ffffff17,#ffffff05 40%,#8f001433);box-shadow:inset 1px 2px 1px #ffffff40,inset -2px -3px 8px #ff1f3d40,0 18px 36px #0009}
+.glass::before{content:"";position:absolute;top:5px;left:12%;width:45%;height:10px;border-radius:50%;background:linear-gradient(#ffffff40,transparent);pointer-events:none}
+.btn{display:inline-block;padding:12px 22px;border-radius:99px;text-decoration:none;font-weight:600;transition:transform .15s}
+.btn:active{transform:translateY(3px) scale(.97)}
+.red{background:linear-gradient(#ff2b48,#8f0014);box-shadow:inset 0 2px 1px #fff7,0 6px 0 #3d0009,0 14px 30px #ff1f3d55}
+
+/* Menu utama */
+#app{max-width:1040px;margin:auto;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);opacity:0;transition:opacity .9s}
+#app.in{opacity:1}
+section{padding:56px 0}
+h2{font-size:clamp(1.4rem,5vw,2.2rem);font-weight:600;margin-bottom:24px}
+.hero{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px}
+.hero img{width:112px;height:112px;border-radius:28px;box-shadow:0 0 0 1px #fff3,0 20px 50px #ff1f3d66;animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:perspective(400px) rotateY(-18deg)}50%{transform:perspective(400px) rotateY(18deg) translateY(-8px)}}
+h1{font-size:clamp(2rem,9vw,4.5rem);font-weight:900;text-shadow:0 1px 0 #c4001f,0 3px 0 #8f0014,0 6px 0 #3d0009}
+h1 b{color:var(--x)}h1 i{font-style:normal;color:var(--y)}h1 u{text-decoration:none;color:var(--z)}
+.hero p{max-width:34em}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.features div{padding:22px}
+.features h3{font-size:1rem;font-weight:600;margin-bottom:6px}
+
+/* Preview */
+#rail{position:relative;display:flex;align-items:center;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;perspective:900px;padding:24px calc(50% - min(36vw,160px));scrollbar-width:none}
+.card{flex:0 0 min(72vw,320px);scroll-snap-align:center;padding:10px}
+.card video{display:block;width:100%;aspect-ratio:9/16;max-height:65vh;object-fit:contain;background:#000;border-radius:16px}
+.nav{display:flex;justify-content:center;gap:16px}
+
+/* Developer */
+.dev{text-align:center}
+#name{font:800 clamp(4rem,19vw,8.5rem)/1.3 "Grenze Gotisch",serif;background:none;border:0;position:relative;perspective:600px}
+#name .t{background:linear-gradient(#fff 20%,#ff5a6e 55%,#8f0014);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #2a0005);padding:0 .08em}
+#a{position:relative;display:inline-block}
+#crown{position:absolute;left:0;top:.02em;width:.46em;height:.34em;transform-style:preserve-3d;transform:rotate(-16deg);will-change:transform;pointer-events:none}
+#crown svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:20px}
+dialog{margin:auto;width:min(90vw,360px);padding:30px 24px;text-align:center;color:var(--ink);background:linear-gradient(145deg,#3b0a12,#12040a)}
+dialog[open]{animation:pop .4s}
+dialog::backdrop{background:#000c}
+dialog h3{margin-bottom:10px}
+dialog button{margin-top:20px;border:0}
+@media(prefers-reduced-motion:reduce){#intro{display:none}*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="intro" aria-hidden="true">
+  <div class="row k">
+    <span style="--i:0;--tx:-60vw;--ty:-30vh">K</span><span style="--i:1;--tx:-20vw;--ty:50vh">O</span><span style="--i:2;--tx:20vw;--ty:-50vh">R</span><span style="--i:3;--tx:60vw;--ty:30vh">E</span>
+  </div>
+  <div class="row xyz">
+    <span style="--i:0;--c:var(--x)">X<em class="ar" style="--a:155deg"></em></span><span style="--i:1;--c:var(--y)">Y<em class="ar" style="--a:-90deg"></em></span><span style="--i:2;--c:var(--z)">Z<em class="ar" style="--a:25deg"></em></span>
+  </div>
+  <div class="row d"><span>3D</span></div>
+  <button id="skip" class="btn glass">Lewati</button>
+</div>
+
+<main id="app">
+  <section class="hero">
+    <img src="icon.png" alt="Ikon Korexyz3D">
+    <h1>KORE<b>X</b><i>Y</i><u>Z</u>3D</h1>
+    <p>Studio 3D di HP Android kamu. Bikin model, gerakin animasinya, mainin ragdoll, lalu export sampai 4K. Enteng dan anti lag.</p>
+    <button class="btn red" id="dl">DOWNLOAD APK</button>
+  </section>
+
+  <section>
+    <h2>Isi aplikasinya</h2>
+    <div class="features">
+      <div class="glass"><h3>Modeling 3D</h3>Bentuk objek dan karakter langsung dari layar sentuh.</div>
+      <div class="glass"><h3>Animasi</h3>Hidupkan model buatanmu jadi adegan bergerak.</div>
+      <div class="glass"><h3>Ragdoll</h3>Karakter bisa jatuh, terpental, dan lemas mengikuti fisika.</div>
+      <div class="glass"><h3>Export hingga 4K</h3>Simpan hasil karya dengan detail tajam.</div>
+      <div class="glass"><h3>Banyak format</h3>Mendukung GLB, glTF, FBX, OBJ, dan lainnya.</div>
+      <div class="glass"><h3>Effects</h3>Tambah efek supaya adegan makin dramatis.</div>
+      <div class="glass"><h3>Addon</h3>Perluas fitur lewat addon, rasanya mirip di Blender.</div>
+      <div class="glass"><h3>Ringan</h3>Dibuat supaya tetap lancar dan anti lag.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Preview aplikasi</h2>
+    <div id="rail"></div>
+    <div class="nav">
+      <button class="btn glass" data-go="-1" aria-label="Video sebelumnya">◀</button>
+      <button class="btn glass" data-go="1" aria-label="Video berikutnya">▶</button>
+    </div>
+  </section>
+
+  <section class="dev">
+    <h2>Developer</h2>
+    <button id="name" aria-label="Adrianzz, tekan untuk menerbangkan mahkota">
+      <span id="a"><span class="t">A</span><span id="crown"></span></span><span class="t">drianzz</span>
+    </button>
+    <div class="links">
+      <a class="btn glass" href="https://tiktok.com/@adrianzz3241" target="_blank" rel="noopener">TikTok</a>
+      <a class="btn glass" href="https://youtube.com/@Adrianzz24" target="_blank" rel="noopener">YouTube</a>
+      <a class="btn red" href="https://adrianzz.vercel.app" target="_blank" rel="noopener">Donasi</a>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg" class="glass">
+  <h3>APK belum rilis</h3>
+  <p>Korexyz3D masih digarap. Pantau TikTok atau YouTube Adrianzz buat kabar rilisnya.</p>
+  <form method="dialog"><button class="btn red">Oke, ditunggu</button></form>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+// Preview video: autoplay tanpa suara, hanya yang terlihat yang jalan
+const rail=$('#rail');
+for(let n=1;n<=5;n++)rail.insertAdjacentHTML('beforeend',`<div class="card glass"><video muted loop playsinline preload="auto" aria-label="Preview ${n}"></video></div>`);
+const cards=[...rail.children],vids=cards.map(c=>c.querySelector('video'));
+const play=v=>v.play().catch(()=>{});
+const seen=new IntersectionObserver(es=>es.forEach(e=>{
+  const v=e.target;v.dataset.on=e.isIntersecting?'1':'';
+  e.isIntersecting?play(v):v.pause();
+}),{threshold:.2});
+
+// Semua video dimuat begitu intro mulai
+const loaded=Promise.all(vids.map((v,i)=>{
+  const src=`assets/preview${i+1}.mp4`;
+  v.muted=true;seen.observe(v);
+  v.onclick=()=>play(v);
+  return fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()})
+    .then(b=>URL.createObjectURL(b)).catch(()=>src)
+    .then(url=>new Promise(res=>{
+      v.onloadedmetadata=()=>{v.style.aspectRatio=v.videoWidth+'/'+v.videoHeight;tilt();res()};
+      v.onerror=res;v.src=url;
+      if(v.dataset.on)play(v);
+    }));
+}));
+
+// Intro
+const intro=$('#intro');let done=false;
+function finish(){
+  if(done)return;done=true;
+  intro.classList.add('out');
+  setTimeout(()=>{intro.remove();$('#app').classList.add('in')},700);
+}
+$('#skip').onclick=finish;
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)finish();
+else Promise.race([document.fonts.ready,wait(1200)]).then(()=>{
+  intro.classList.add('go');
+  Promise.all([wait(4900),Promise.race([loaded,wait(10000)])]).then(finish);
+});
+
+$('#dl').onclick=()=>$('#dlg').showModal();
+
+// Efek coverflow 3D
+let queued=false;
+function tilt(){
+  const mid=rail.scrollLeft+rail.clientWidth/2;
+  cards.forEach(c=>{
+    const d=Math.max(-1,Math.min(1,(c.offsetLeft+c.offsetWidth/2-mid)/rail.clientWidth*1.6));
+    c.style.transform=`rotateY(${-d*35}deg) translateZ(${-Math.abs(d)*120}px)`;
+    c.style.opacity=1-Math.abs(d)*.4;
+  });
+  queued=false;
+}
+rail.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(tilt)}},{passive:true});
+addEventListener('resize',tilt);tilt();
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>rail.scrollBy({left:b.dataset.go*(cards[0].offsetWidth+14),behavior:'smooth'}));
+
+// Mahkota 3D
+const crown=$('#crown'),shape='M6 62 2 14 27 34 45 4 63 34 88 14 84 62Z';
+const layer=(z,inner)=>crown.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 90 68" style="transform:translateZ(${z}px)">${inner}</svg>`);
+for(let i=4;i>=0;i--){
+  const face=i===0||i===4;
+  layer(-i*2,`<path d="${shape}" fill="${face?'#ffc933':'#8a5a00'}"/>${face?'<path d="M8 52H82" stroke="#8a5a00" stroke-width="4"/><circle cx="45" cy="39" r="6" fill="#ff1f3d"/>':''}`);
+}
+layer(1,`<path d="${shape}" fill="#fffbe0"/>`);
+const glint=crown.lastElementChild;glint.style.opacity=0;
+
+// Jalur orbit dihitung per titik, urutan transform selalu sama supaya mulus
+const frames=Array.from({length:91},(_,i)=>{
+  const t=i/90,e=t*t*t*(t*(t*6-15)+10),a=e*Math.PI*2,h=Math.sin(e*Math.PI);
+  return{transform:`translate3d(${(1-Math.cos(a))*1.4}em,${-Math.sin(a)*.6-h*.25}em,${h*60}px) rotateY(${e*1080}deg) rotate(-16deg) scale(${1+h*.4})`};
+});
+let flying=false;
+$('#name').onclick=()=>{
+  if(flying)return;flying=true;
+  glint.animate({opacity:[0,.85,0,.85,0,.85,0]},2400);
+  crown.animate(frames,{duration:2400,easing:'linear'}).onfinish=()=>flying=false;
+};
+</script>
+</body>
+</html>
